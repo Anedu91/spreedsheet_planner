@@ -1,22 +1,21 @@
 # mixed_factory
 
 Sheetgen: a spreadsheet template generator. It writes a template (budget,
-invoice, timesheet, inventory) as CSV with its formulas in place, from the
-command line or a web page. Plain JavaScript (ES modules) on Node, with no
+invoice, timesheet, inventory) as CSV with its formulas in place, from
+the command line or a web page. Plain JavaScript (ES modules) on Bun, with no
 dependencies.
 
 ## Setup
 
-Node 24.2 or newer. A fresh checkout needs no install: there are no
-dependencies and no build step.
+Bun 1.3.0 or newer. A fresh checkout needs no dependency install or build step.
 
 ## Run
 
-- CLI: `node bin/sheetgen.js list`, then
-  `node bin/sheetgen.js <template> [--rows N] [--out FILE]`.
-- Dev server: `PORT=<port> npm run dev` (port 3000 without `PORT`), then open
-  `http://localhost:<port>`. It serves static files; reload the page to see a
-  change.
+- CLI: `./bin/sheetgen.js list`, then
+  `./bin/sheetgen.js <template> [--rows N] [--out FILE]`.
+  You can also run it with `bun bin/sheetgen.js`.
+- Dev server: `bun run dev`, then open `http://localhost:3000`.
+  Override the port with `PORT=<port> bun run dev`. Reload the page to see a change.
 
 ## Layout
 
@@ -27,19 +26,18 @@ dependencies and no build step.
 - `bin/sheetgen.js`: the CLI.
 - `server.js`: the dev server. It serves `web/` at `/` and `src/` at `/src/`.
 - `web/`: the page. It imports the modules in `src/` directly, so the CLI and
-  the page generate the same sheets. Keep `src/` free of Node-only APIs.
-- `test/`: `node:test` tests, one `<area>.test.js` per area.
+  the page generate the same sheets. Use only browser-compatible APIs in `src/`.
+- `test/`: `bun:test` tests, one `<area>.test.js` per area.
 
 ## Validation
 
-`factory/checks.sh` runs the project's checks:
+- `bun run lint`: parses every `.js` file under `bin/`, `src/`, `test/`, and
+  `web/`, plus `server.js`, without executing them. Add a new top-level source
+  folder to `bin/lint.js`.
+- `bun run test`: runs the tests in `test/`.
 
-- `npm run lint`: a syntax check (`node --check`) of every `.js` file in
-  `bin/`, `src/`, `test/`, `web/` and `server.js`. Add a new top-level source
-  folder to the script in `package.json`.
-- `npm test`: the tests in `test/`.
-
-Add typecheck and build commands there and here if the project gets them.
+The factory gate (`factory/checks.sh`) uses npm to dispatch the same Bun scripts.
+Only the gate needs Node and npm.
 
 ## Software factory
 

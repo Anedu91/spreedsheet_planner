@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { test } from 'node:test';
+import { test } from 'bun:test';
 
 import { toCsv } from '../src/csv.js';
 import { generate } from '../src/generate.js';
@@ -61,14 +61,28 @@ test('uses the requested inventory row count in the formulas and totals', () => 
   ]);
 });
 
-test('writes to the --out file instead of stdout', (t) => {
+test('writes to the --out file instead of stdout', () => {
   const dir = mkdtempSync(join(tmpdir(), 'sheetgen-'));
-  t.after(() => rmSync(dir, { recursive: true }));
-  const out = join(dir, 'invoice.csv');
-  const { status, stdout } = sheetgen('invoice', '--out', out);
-  assert.equal(status, 0);
+  try {
+    const out = join(dir, 'invoice.csv');
+    const { status, stdout } = sheetgen('invoice', '--out', out);
+    assert.equal(status, 0);
+    assert.equal(stdout, '');
+    assert.equal(readFileSync(out, 'utf8'), toCsv(generate(findTemplate('invoice'))));
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});
+
+test('reports a missing --out value on stderr with usage', () => {
+  const { status, stdout, stderr } = sheetgen('budget', '--out');
+  assert.equal(status, 1);
   assert.equal(stdout, '');
-  assert.equal(readFileSync(out, 'utf8'), toCsv(generate(findTemplate('invoice'))));
+  assert.equal(stderr, `sheetgen: Option '-o, --out <value>' argument missing
+Usage:
+  sheetgen list                                 show the templates
+  sheetgen <template> [--rows N] [--out FILE]   write a template as CSV (to stdout without --out)
+`);
 });
 
 test('fails with a message and no output on bad input', () => {

@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 
