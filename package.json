@@ -1,7 +1,7 @@
 {
   "name": "sheetgen",
   "version": "0.1.0",
-  "description": "Generates spreadsheet templates as CSV, from the command line or a web page.",
+  "description": "Generates spreadsheet templates as CSV or XLSX, from the command line or a web page.",
   "private": true,
   "type": "module",
   "engines": {
