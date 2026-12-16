@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { test } from 'node:test';
 import { createContext, Script } from 'node:vm';
+import { test } from 'bun:test';
 
 const theme = new Script(readFileSync(new URL('../web/theme.js', import.meta.url), 'utf8'));
 const bindTheme = new Script('bindTheme(select)');

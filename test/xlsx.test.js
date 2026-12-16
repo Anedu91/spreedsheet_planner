@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
 import { inflateRawSync } from 'node:zlib';
+import { test } from 'bun:test';
 
 import { generate } from '../src/generate.js';
 import { findTemplate } from '../src/templates.js';

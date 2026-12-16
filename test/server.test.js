@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createServer, request } from 'node:http';
-import { after, before, test } from 'node:test';
+import { afterAll, beforeAll, test } from 'bun:test';
 
 import { handler } from '../server.js';
 
 const server = createServer(handler);
 
-before(async () => {
+beforeAll(async () => {
   server.listen(0, 'localhost');
   await once(server, 'listening');
 });
-after(() => server.close());
+afterAll(() => server.close());
 
 /** A raw request: unlike fetch, it sends `..` segments as written. */
 async function get(path) {

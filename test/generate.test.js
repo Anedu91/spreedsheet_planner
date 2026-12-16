@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'bun:test';
 
 import { columnLetter, generate, MAX_ROWS } from '../src/generate.js';
 import { templates } from '../src/templates.js';
