@@ -4,6 +4,14 @@
   --line: color-mix(in srgb, currentColor 20%, transparent);
 }
 
+:root[data-theme="light"] {
+  color-scheme: only light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: only dark;
+}
+
 body {
   margin: 0;
 }
@@ -21,6 +29,11 @@ h1 {
 
 p {
   margin: 0;
+}
+
+.theme {
+  width: fit-content;
+  margin-top: 1rem;
 }
 
 form {
@@ -42,6 +55,11 @@ input,
 button {
   font: inherit;
   padding: 0.4rem 0.6rem;
+}
+
+:is(select, input, button):focus-visible {
+  outline: 2px solid CanvasText;
+  outline-offset: 2px;
 }
 
 input {

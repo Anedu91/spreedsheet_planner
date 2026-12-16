@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'bun:test';
@@ -13,6 +13,15 @@ const BIN = join(import.meta.dirname, '../bin/sheetgen.js');
 
 function sheetgen(...args) {
   return spawnSync(process.execPath, [BIN, ...args], { encoding: 'utf8' });
+}
+
+function withTempFile(name, check) {
+  const dir = mkdtempSync(join(tmpdir(), 'sheetgen-'));
+  try {
+    check(join(dir, name));
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
 }
 
 test('list names every template', () => {
@@ -61,18 +70,12 @@ test('uses the requested inventory row count in the formulas and totals', () => 
   ]);
 });
 
-test('writes to the --out file instead of stdout', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'sheetgen-'));
-  try {
-    const out = join(dir, 'invoice.csv');
-    const { status, stdout } = sheetgen('invoice', '--out', out);
-    assert.equal(status, 0);
-    assert.equal(stdout, '');
-    assert.equal(readFileSync(out, 'utf8'), toCsv(generate(findTemplate('invoice'))));
-  } finally {
-    rmSync(dir, { recursive: true });
-  }
-});
+test('writes to the --out file instead of stdout', () => withTempFile('invoice.csv', (out) => {
+  const { status, stdout } = sheetgen('invoice', '--out', out);
+  assert.equal(status, 0);
+  assert.equal(stdout, '');
+  assert.equal(readFileSync(out, 'utf8'), toCsv(generate(findTemplate('invoice'))));
+}));
 
 test('reports a missing --out value on stderr with usage', () => {
   const { status, stdout, stderr } = sheetgen('budget', '--out');
@@ -80,9 +83,48 @@ test('reports a missing --out value on stderr with usage', () => {
   assert.equal(stdout, '');
   assert.equal(stderr, `sheetgen: Option '-o, --out <value>' argument missing
 Usage:
-  sheetgen list                                 show the templates
-  sheetgen <template> [--rows N] [--out FILE]   write a template as CSV (to stdout without --out)
+  sheetgen list
+  sheetgen <template> [--rows N] [--format csv|xlsx] [--out FILE]
+
+CSV is the default. Without --out, export to stdout.
+For XLSX on an interactive terminal, use --out FILE.
 `);
+});
+
+test('explicit CSV produces the default output', () => {
+  const result = sheetgen('budget', '--rows', '3', '--format', 'csv');
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, sheetgen('budget', '--rows', '3').stdout);
+});
+
+test('writes XLSX bytes to a file or noninteractive stdout', () => withTempFile('budget.xlsx', (out) => {
+  const args = [BIN, 'budget', '--rows', '3', '--format', 'xlsx'];
+  const file = spawnSync(process.execPath, [...args, '--out', out]);
+  assert.equal(file.status, 0, file.stderr.toString());
+  assert.equal(file.stdout.length, 0);
+  const workbook = readFileSync(out);
+  assert.equal(workbook.readUInt32LE(0), 0x04034B50);
+
+  const piped = spawnSync(process.execPath, args);
+  assert.equal(piped.status, 0, piped.stderr.toString());
+  assert.deepEqual(piped.stdout, workbook);
+}));
+
+test('unsupported formats do not export to a file or stdout', () => withTempFile('budget.pdf', (out) => {
+  for (const args of [[], ['--out', out]]) {
+    const { status, stdout, stderr } = sheetgen('budget', '--format', 'pdf', ...args);
+    assert.equal(status, 1);
+    assert.equal(stdout, '');
+    assert.match(stderr, /unsupported format "pdf"; use csv or xlsx/);
+  }
+  assert.equal(existsSync(out), false);
+}));
+
+test('help lists CSV and XLSX and identifies the default', () => {
+  const { status, stdout } = sheetgen('--help');
+  assert.equal(status, 0);
+  assert.match(stdout, /--format csv\|xlsx/);
+  assert.match(stdout, /CSV is the default/);
 });
 
 test('fails with a message and no output on bad input', () => {

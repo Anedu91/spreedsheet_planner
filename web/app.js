@@ -1,10 +1,12 @@
 import { toCsv } from '/src/csv.js';
 import { generate, MAX_ROWS } from '/src/generate.js';
 import { templates } from '/src/templates.js';
+import { toXlsx } from '/src/xlsx.js';
 
 const form = document.querySelector('#options');
 const select = document.querySelector('#template');
 const rowsInput = document.querySelector('#rows');
+const formatSelect = document.querySelector('#format');
 const description = document.querySelector('#description');
 const error = document.querySelector('#error');
 const head = document.querySelector('#preview-head');
@@ -51,10 +53,14 @@ function download(event) {
   event.preventDefault();
   const sheet = currentSheet();
   if (!sheet) return;
-  const url = URL.createObjectURL(new Blob([toCsv(sheet)], { type: 'text/csv' }));
+  const format = formatSelect.value;
+  const xlsx = format === 'xlsx';
+  const contents = xlsx ? toXlsx(sheet) : toCsv(sheet);
+  const type = xlsx ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'text/csv';
+  const url = URL.createObjectURL(new Blob([contents], { type }));
   const link = document.createElement('a');
   link.href = url;
-  link.download = `${selected().id}.csv`;
+  link.download = `${selected().id}.${format}`;
   link.click();
   URL.revokeObjectURL(url);
 }
