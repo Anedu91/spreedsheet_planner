@@ -9,7 +9,7 @@
   <body>
     <main>
       <h1>Spreadsheet templates</h1>
-      <p>Pick a template, set how many rows it needs, and download it as CSV with its formulas in place.</p>
+      <p>Pick a template, set how many rows it needs, and download it as CSV or XLSX with its formulas in place.</p>
 
       <form id="options">
         <label>
@@ -20,7 +20,14 @@
           Rows
           <input id="rows" name="rows" type="number" min="1" required aria-describedby="error">
         </label>
-        <button type="submit">Download CSV</button>
+        <label>
+          Format
+          <select id="format" name="format">
+            <option value="csv">CSV</option>
+            <option value="xlsx">XLSX</option>
+          </select>
+        </label>
+        <button type="submit">Download</button>
       </form>
       <p id="description"></p>
       <p id="error" role="alert"></p>

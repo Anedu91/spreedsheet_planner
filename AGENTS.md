@@ -1,8 +1,8 @@
 # mixed_factory
 
 Sheetgen: a spreadsheet template generator. It writes a template (budget,
-invoice, timesheet) as CSV with its formulas in place, from the command line or
-a web page. Plain JavaScript (ES modules) on Node, with no dependencies.
+invoice, timesheet) as CSV or XLSX with its formulas in place, from the command
+line or a web page. Plain JavaScript (ES modules) on Node, with no dependencies.
 
 ## Setup
 
@@ -12,17 +12,20 @@ dependencies and no build step.
 ## Run
 
 - CLI: `node bin/sheetgen.js list`, then
-  `node bin/sheetgen.js <template> [--rows N] [--out FILE]`.
+  `node bin/sheetgen.js <template> [--rows N] [--format csv|xlsx] [--out FILE]`.
+  CSV is the default. Without `--out`, CSV goes to stdout and XLSX can go to a
+  pipe or redirected file. For XLSX on a terminal, use `--out FILE`, e.g.
+  `node bin/sheetgen.js budget --format xlsx --out budget.xlsx`.
 - Dev server: `PORT=<port> npm run dev` (port 3000 without `PORT`), then open
-  `http://localhost:<port>`. It serves static files; reload the page to see a
-  change.
+  `http://localhost:<port>`. Choose CSV (the default) or XLSX in **Format**,
+  then click **Download**. Reload the page to see changes to static files.
 
 ## Layout
 
 - `src/templates.js`: the templates, as plain data. Its header comment
   documents the format.
 - `src/generate.js`: template + row count → rows of cells.
-- `src/csv.js`: rows of cells → CSV.
+- `src/csv.js` and `src/xlsx.js`: shared writers for CSV and XLSX.
 - `bin/sheetgen.js`: the CLI.
 - `server.js`: the dev server. It serves `web/` at `/` and `src/` at `/src/`.
 - `web/`: the page. It imports the modules in `src/` directly, so the CLI and

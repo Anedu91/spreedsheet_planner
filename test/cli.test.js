@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -38,6 +38,48 @@ test('writes to the --out file instead of stdout', (t) => {
   assert.equal(status, 0);
   assert.equal(stdout, '');
   assert.equal(readFileSync(out, 'utf8'), toCsv(generate(findTemplate('invoice'))));
+});
+
+test('explicit CSV produces the default output', () => {
+  const result = sheetgen('budget', '--rows', '3', '--format', 'csv');
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, sheetgen('budget', '--rows', '3').stdout);
+});
+
+test('writes XLSX bytes to a file or noninteractive stdout', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'sheetgen-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  const out = join(dir, 'budget.xlsx');
+  const args = [BIN, 'budget', '--rows', '3', '--format', 'xlsx'];
+  const file = spawnSync(process.execPath, [...args, '--out', out]);
+  assert.equal(file.status, 0, file.stderr.toString());
+  assert.equal(file.stdout.length, 0);
+  const workbook = readFileSync(out);
+  assert.equal(workbook.readUInt32LE(0), 0x04034B50);
+
+  const piped = spawnSync(process.execPath, args);
+  assert.equal(piped.status, 0, piped.stderr.toString());
+  assert.deepEqual(piped.stdout, workbook);
+});
+
+test('unsupported formats do not export to a file or stdout', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'sheetgen-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  const out = join(dir, 'budget.pdf');
+  for (const args of [[], ['--out', out]]) {
+    const { status, stdout, stderr } = sheetgen('budget', '--format', 'pdf', ...args);
+    assert.equal(status, 1);
+    assert.equal(stdout, '');
+    assert.match(stderr, /unsupported format "pdf"; use csv or xlsx/);
+  }
+  assert.equal(existsSync(out), false);
+});
+
+test('help lists CSV and XLSX and identifies the default', () => {
+  const { status, stdout } = sheetgen('--help');
+  assert.equal(status, 0);
+  assert.match(stdout, /--format csv\|xlsx/);
+  assert.match(stdout, /CSV is the default/);
 });
 
 test('fails with a message and no output on bad input', () => {
