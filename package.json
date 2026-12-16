@@ -1,0 +1,18 @@
+{
+  "name": "sheetgen",
+  "version": "0.1.0",
+  "description": "Generates spreadsheet templates as CSV, from the command line or a web page.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.2"
+  },
+  "bin": {
+    "sheetgen": "bin/sheetgen.js"
+  },
+  "scripts": {
+    "dev": "node server.js",
+    "lint": "find bin src test web server.js -name '*.js' -print0 | xargs -0 -n1 node --check",
+    "test": "node --test \"test/*.test.js\""
+  }
+}

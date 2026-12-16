@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sheetgen</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main>
+      <h1>Spreadsheet templates</h1>
+      <p>Pick a template, set how many rows it needs, and download it as CSV with its formulas in place.</p>
+
+      <form id="options">
+        <label>
+          Template
+          <select id="template" name="template" aria-describedby="description"></select>
+        </label>
+        <label>
+          Rows
+          <input id="rows" name="rows" type="number" min="1" required aria-describedby="error">
+        </label>
+        <button type="submit">Download CSV</button>
+      </form>
+      <p id="description"></p>
+      <p id="error" role="alert"></p>
+
+      <div class="preview">
+        <table>
+          <caption>Preview</caption>
+          <thead id="preview-head"></thead>
+          <tbody id="preview-body"></tbody>
+        </table>
+      </div>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
