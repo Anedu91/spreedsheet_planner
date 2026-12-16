@@ -1,8 +1,9 @@
 # mixed_factory
 
 Sheetgen: a spreadsheet template generator. It writes a template (budget,
-invoice, timesheet) as CSV or XLSX with its formulas in place, from the command
-line or a web page. Plain JavaScript (ES modules) on Node, with no dependencies.
+invoice, timesheet, inventory) as CSV or XLSX with its formulas in place, from
+the command line or a web page. Plain JavaScript (ES modules) on Node, with no
+dependencies.
 
 ## Setup
 
@@ -19,6 +20,8 @@ dependencies and no build step.
 - Dev server: `PORT=<port> npm run dev` (port 3000 without `PORT`), then open
   `http://localhost:<port>`. Choose CSV (the default) or XLSX in **Format**,
   then click **Download**. Reload the page to see changes to static files.
+- The page's **Theme** control defaults to **System** (follows your device
+  theme). Your choice is saved in this browser and restored on reload.
 
 ## Layout
 

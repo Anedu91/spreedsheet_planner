@@ -30,6 +30,37 @@ test('writes a template to stdout with the requested rows', () => {
   assert.equal(stdout, toCsv(generate(findTemplate('budget'), 3)));
 });
 
+test('writes a ten-row inventory sheet by default', () => {
+  const { status, stdout } = sheetgen('inventory');
+  assert.equal(status, 0);
+  assert.deepEqual(stdout.trimEnd().split(/\r?\n/), [
+    'Item,SKU,Quantity,Unit cost,Value',
+    ',,,,=C2*D2',
+    ',,,,=C3*D3',
+    ',,,,=C4*D4',
+    ',,,,=C5*D5',
+    ',,,,=C6*D6',
+    ',,,,=C7*D7',
+    ',,,,=C8*D8',
+    ',,,,=C9*D9',
+    ',,,,=C10*D10',
+    ',,,,=C11*D11',
+    'Total,,=SUM(C2:C11),,=SUM(E2:E11)',
+  ]);
+});
+
+test('uses the requested inventory row count in the formulas and totals', () => {
+  const { status, stdout } = sheetgen('inventory', '--rows', '3');
+  assert.equal(status, 0);
+  assert.deepEqual(stdout.trimEnd().split(/\r?\n/), [
+    'Item,SKU,Quantity,Unit cost,Value',
+    ',,,,=C2*D2',
+    ',,,,=C3*D3',
+    ',,,,=C4*D4',
+    'Total,,=SUM(C2:C4),,=SUM(E2:E4)',
+  ]);
+});
+
 test('writes to the --out file instead of stdout', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'sheetgen-'));
   t.after(() => rmSync(dir, { recursive: true }));
