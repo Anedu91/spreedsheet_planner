@@ -14,7 +14,7 @@ const USAGE = `Usage:
 CSV is the default. Without --out, export to stdout.
 For XLSX on an interactive terminal, use --out FILE.`;
 
-function fail(message) {
+function fail(message: string): never {
   console.error(`sheetgen: ${message}`);
   process.exit(1);
 }
@@ -31,7 +31,7 @@ function parse() {
       },
     });
   } catch (error) {
-    fail(`${error.message}\n${USAGE}`);
+    fail(`${(error as Error).message}\n${USAGE}`);
   }
 }
 

@@ -8,11 +8,16 @@
     "bun": ">=1.3.0"
   },
   "bin": {
-    "sheetgen": "bin/sheetgen.js"
+    "sheetgen": "bin/sheetgen.ts"
   },
   "scripts": {
     "dev": "bun server.js",
     "lint": "bun bin/lint.js",
-    "test": "bun test ./test"
+    "test": "bun test ./test",
+    "typecheck": "bun ./node_modules/typescript/bin/tsc"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "typescript": "5.9.3"
   }
 }

@@ -9,7 +9,14 @@ import { toCsv } from '../src/csv.js';
 import { generate } from '../src/generate.js';
 import { findTemplate, templates } from '../src/templates.js';
 
-const BIN = join(import.meta.dirname, '../bin/sheetgen.js');
+const BIN = join(import.meta.dirname, '../bin/sheetgen.ts');
+const USAGE = `Usage:
+  sheetgen list
+  sheetgen <template> [--rows N] [--format csv|xlsx] [--out FILE]
+
+CSV is the default. Without --out, export to stdout.
+For XLSX on an interactive terminal, use --out FILE.
+`;
 
 function sheetgen(...args) {
   return spawnSync(process.execPath, [BIN, ...args], { encoding: 'utf8' });
@@ -24,13 +31,10 @@ function withTempFile(name, check) {
   }
 }
 
-test('list names every template', () => {
+test('list names and describes every template in order', () => {
   const { status, stdout } = sheetgen('list');
   assert.equal(status, 0);
-  assert.deepEqual(
-    stdout.trimEnd().split('\n').map((line) => line.split(' ')[0]),
-    templates.map((template) => template.id),
-  );
+  assert.equal(stdout, templates.map(({ id, description }) => `${id.padEnd(12)}${description}\n`).join(''));
 });
 
 test('writes a template to stdout with the requested rows', () => {
@@ -81,14 +85,7 @@ test('reports a missing --out value on stderr with usage', () => {
   const { status, stdout, stderr } = sheetgen('budget', '--out');
   assert.equal(status, 1);
   assert.equal(stdout, '');
-  assert.equal(stderr, `sheetgen: Option '-o, --out <value>' argument missing
-Usage:
-  sheetgen list
-  sheetgen <template> [--rows N] [--format csv|xlsx] [--out FILE]
-
-CSV is the default. Without --out, export to stdout.
-For XLSX on an interactive terminal, use --out FILE.
-`);
+  assert.equal(stderr, `sheetgen: Option '-o, --out <value>' argument missing\n${USAGE}`);
 });
 
 test('explicit CSV produces the default output', () => {
@@ -115,23 +112,39 @@ test('unsupported formats do not export to a file or stdout', () => withTempFile
     const { status, stdout, stderr } = sheetgen('budget', '--format', 'pdf', ...args);
     assert.equal(status, 1);
     assert.equal(stdout, '');
-    assert.match(stderr, /unsupported format "pdf"; use csv or xlsx/);
+    assert.equal(stderr, 'sheetgen: unsupported format "pdf"; use csv or xlsx\n');
   }
   assert.equal(existsSync(out), false);
 }));
 
-test('help lists CSV and XLSX and identifies the default', () => {
-  const { status, stdout } = sheetgen('--help');
-  assert.equal(status, 0);
-  assert.match(stdout, /--format csv\|xlsx/);
-  assert.match(stdout, /CSV is the default/);
+test('both help flags print usage to stdout without error', () => {
+  for (const flag of ['--help', '-h']) {
+    const { status, stdout, stderr } = sheetgen(flag);
+    assert.equal(status, 0);
+    assert.equal(stdout, USAGE);
+    assert.equal(stderr, '');
+  }
 });
 
-test('fails with a message and no output on bad input', () => {
-  for (const args of [['nope'], ['budget', '--rows', '0'], ['budget', '--rows', 'many'], ['budget', '--bogus'], []]) {
+test('fails with a diagnostic and no output on bad input', () => {
+  const cases = [
+    [['nope'], 'unknown template "nope"; run "sheetgen list" to see the templates\n'],
+    [['budget', '--rows', '0'], 'Rows must be a whole number from 1 to 1000.\n'],
+    [['budget', '--rows', 'many'], 'Rows must be a whole number from 1 to 1000.\n'],
+    [[], `expected one template or "list"\n${USAGE}`],
+  ];
+  for (const [args, diagnostic] of cases) {
     const { status, stdout, stderr } = sheetgen(...args);
     assert.equal(status, 1, `sheetgen ${args.join(' ')}`);
     assert.equal(stdout, '');
-    assert.match(stderr, /^sheetgen: /);
+    assert.equal(stderr, `sheetgen: ${diagnostic}`);
   }
+});
+
+test('reports an unknown option on stderr with usage', () => {
+  const { status, stdout, stderr } = sheetgen('budget', '--bogus');
+  assert.equal(status, 1);
+  assert.equal(stdout, '');
+  assert.match(stderr, /^sheetgen: Unknown option '--bogus'\./);
+  assert.ok(stderr.endsWith(`\n${USAGE}`));
 });

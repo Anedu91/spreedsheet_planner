@@ -1,3 +1,4 @@
 /factory/jobs/
 /.worktrees/
+/node_modules/
 .omp
