@@ -54,6 +54,19 @@ export const templates = [
       { header: 'Hours', formula: '=(C{row}-B{row})*24-D{row}', total: true },
     ],
   },
+  {
+    id: 'inventory',
+    name: 'Inventory',
+    description: 'Items with SKU, quantity, unit cost and a computed value.',
+    rows: 10,
+    columns: [
+      { header: 'Item' },
+      { header: 'SKU' },
+      { header: 'Quantity', total: true },
+      { header: 'Unit cost' },
+      { header: 'Value', formula: '=C{row}*D{row}', total: true },
+    ],
+  },
 ];
 
 export function findTemplate(id) {
