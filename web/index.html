@@ -4,12 +4,23 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Sheetgen</title>
+    <!-- Restore the theme before the page can paint. -->
+    <script src="theme.js"></script>
     <link rel="stylesheet" href="style.css">
   </head>
   <body>
     <main>
       <h1>Spreadsheet templates</h1>
       <p>Pick a template, set how many rows it needs, and download it as CSV with its formulas in place.</p>
+
+      <label class="theme">
+        Theme
+        <select id="theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
 
       <form id="options">
         <label>

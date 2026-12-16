@@ -15,7 +15,8 @@ dependencies and no build step.
   `node bin/sheetgen.js <template> [--rows N] [--out FILE]`.
 - Dev server: `PORT=<port> npm run dev` (port 3000 without `PORT`), then open
   `http://localhost:<port>`. It serves static files; reload the page to see a
-  change.
+  change. The page's **Theme** control defaults to **System** (follows your
+  device theme). Your choice is saved in this browser and restored on reload.
 
 ## Layout
 
