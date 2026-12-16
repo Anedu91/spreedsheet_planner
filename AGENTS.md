@@ -1,8 +1,9 @@
 # mixed_factory
 
 Sheetgen: a spreadsheet template generator. It writes a template (budget,
-invoice, timesheet) as CSV with its formulas in place, from the command line or
-a web page. Plain JavaScript (ES modules) on Node, with no dependencies.
+invoice, timesheet, inventory) as CSV with its formulas in place, from the
+command line or a web page. Plain JavaScript (ES modules) on Node, with no
+dependencies.
 
 ## Setup
 
