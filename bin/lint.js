@@ -1,12 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { SourceTextModule } from 'node:vm';
 
-const parser = new Bun.Transpiler({ loader: 'js' });
 const scripts = new Bun.Glob('**/*.js');
 
 function check(path) {
   try {
-    parser.scan(readFileSync(path, 'utf8'));
+    const module = new SourceTextModule(readFileSync(path, 'utf8'), { identifier: path });
+    // Bun parses the module lazily. Read the specifiers without linking or evaluating it.
+    void module.dependencySpecifiers;
   } catch (error) {
     console.error(path, error);
     process.exitCode = 1;
